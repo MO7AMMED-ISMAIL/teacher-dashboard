@@ -1,0 +1,298 @@
+{
+  "info": {
+    "name": "Teacher Dashboard API",
+    "description": "Full collection for the teacher-backend API.\n\n**Usage**\n1. Start the backend (`npm run dev`) — default `http://localhost:5000`.\n2. Run **Auth > Create First Admin** (works only once).\n3. Run **Auth > Dashboard Login** with the same email/password. The token is auto-saved to the `{{token}}` collection variable.\n4. All protected requests use `Authorization: Bearer {{token}}` via collection-level auth.\n5. Create teachers, then copy any teacher `_id` into the `{{teacherId}}` variable to test Get/Update/Delete.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "6b4a2e21-5c4d-4b64-9b58-td-dashboard-001"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl",   "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token",     "value": "",                          "type": "string" },
+    { "key": "teacherId", "value": "",                          "type": "string" },
+    { "key": "adminEmail",    "value": "admin@school.com",      "type": "string" },
+    { "key": "adminPassword", "value": "admin123",              "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Create First Admin (one-time)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.token) {",
+                  "    pm.collectionVariables.set('token', res.token);",
+                  "    console.log('Saved admin token to {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Super Admin\",\n    \"email\": \"{{adminEmail}}\",\n    \"password\": \"{{adminPassword}}\",\n    \"phone\": \"+201000000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/create-admin",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "create-admin"]
+            },
+            "description": "Creates the first admin account. Fails with 409 if an admin already exists in the database."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard Login (admin / teacher)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.token) {",
+                  "    pm.collectionVariables.set('token', res.token);",
+                  "    console.log('Saved token to {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{adminEmail}}\",\n    \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/dashboard/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "dashboard", "login"]
+            },
+            "description": "Login for admin and teacher roles (7-day token). Students are rejected."
+          },
+          "response": []
+        },
+        {
+          "name": "Mobile Login (student / teacher)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.token) {",
+                  "    pm.collectionVariables.set('token', res.token);",
+                  "    console.log('Saved mobile token to {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"student@school.com\",\n    \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/mobile/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "mobile", "login"]
+            },
+            "description": "Login for student and teacher roles (30-day token). Admins are rejected."
+          },
+          "response": []
+        },
+        {
+          "name": "Register (admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"New Student\",\n    \"email\": \"student1@school.com\",\n    \"password\": \"secret123\",\n    \"role\": \"student\",\n    \"grade\": \"Grade 10\",\n    \"studentId\": \"STU-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Generic user registration. Requires admin token. For teachers prefer **Teachers > Create Teacher**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Returns the currently authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Stateless logout — client should discard the token locally."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Teachers (admin only)",
+      "item": [
+        {
+          "name": "List Teachers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/teachers",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Teacher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data._id) {",
+                  "    pm.collectionVariables.set('teacherId', res.data._id);",
+                  "    console.log('Saved teacherId = ' + res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Ahmed Hassan\",\n    \"email\": \"ahmed@school.com\",\n    \"password\": \"teacher123\",\n    \"subject\": \"Mathematics\",\n    \"phone\": \"+201111111111\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/teachers",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers"]
+            },
+            "description": "Required: name, email, password (min 6 + digit), subject. Saves new `_id` to `{{teacherId}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Teacher by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/teachers/{{teacherId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers", "{{teacherId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Teacher",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Ahmed Hassan (updated)\",\n    \"subject\": \"Advanced Mathematics\",\n    \"phone\": \"+201222222222\",\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/teachers/{{teacherId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers", "{{teacherId}}"]
+            },
+            "description": "Any subset of: name, email, password, subject, phone, isActive. Omit `password` to keep the existing one."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Teacher",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/teachers/{{teacherId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["teachers", "{{teacherId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
